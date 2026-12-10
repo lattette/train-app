@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="乐乐小火车" />
+  <meta name="theme-color" content="#FF6B4A" />
+  <title>小小火车长的升级大冒险 · 乐乐加油站</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell tab-station">
+    <!-- 动态场景背景层 -->
+    <div class="scene-bg" id="sceneBg"></div>
+    <div class="scene-tint" id="sceneTint"></div>
+
+    <!-- 顶部导航栏（Stitch Sunny Railway Storybook 绘本风） -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="conductor-pill">
+          <img src="./assets/train_cut.png" alt="小火车" class="mini-avatar" />
+          <div class="conductor-info">
+            <strong class="conductor-title">小小火车长 <span id="childNameDisplay">乐乐</span></strong>
+            <span class="conductor-sub">每日探险与能量补给</span>
+          </div>
+        </div>
+
+        <!-- 宽屏顶部快捷导航 -->
+        <nav class="desktop-nav">
+          <button class="dnav-btn active" data-tab="station">⛽ 能量站</button>
+          <button class="dnav-btn" id="jumpMapBtn">🗺️ 冒险地图</button>
+          <button class="dnav-btn" data-tab="rewards">⭐ 兑换站</button>
+          <button class="dnav-btn" data-tab="diary">📖 火车日记</button>
+          <button class="dnav-btn" data-tab="parent">👨‍👩‍👦 家长</button>
+        </nav>
+
+        <div class="top-actions">
+          <button class="pill-btn star-counter" id="starCounterBtn" title="查看星星兑换站">
+            <span class="star-icon">⭐</span>
+            <span class="star-num" id="totalStarsDisplay">0</span>
+          </button>
+          <button class="pill-btn sync-pill" id="syncBtn" title="云端同步状态">
+            <span class="sync-dot" id="syncDot"></span>
+            <span class="sync-label" id="syncLabel">本地</span>
+          </button>
+          <button class="pill-btn icon-only" id="soundToggleBtn" title="声音开关">🔊</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="main-stage">
+      <!-- ==================== TAB 1: 今日加油站 + 照片车厢 + 底部冒险大地图 ==================== -->
+      <section class="view active" id="view-station">
+        <!-- 1. 顶部：下一站目的地 · 10颗能量星轨道进度卡 -->
+        <div class="journey-card">
+          <div class="journey-header">
+            <div class="journey-left">
+              <span class="dest-tag">📍 下一站目的地</span>
+              <h2 class="dest-title" id="destTitleDisplay">🦁 周末去动物园</h2>
+            </div>
+            <button class="tactile-neutral change-dest-btn" id="quickChangeDestBtn">换目的地 🗺️</button>
+          </div>
+
+          <div class="star-rail-stage">
+            <div class="star-rail-row">
+              <div class="star-rail-track" id="railTrack">
+                <!-- 枕木底轨 + 金色已点亮能量连接线 -->
+                <div class="star-rail-bed"></div>
+                <div class="star-rail-sleepers"></div>
+                <div class="rail-progress-fill" id="railProgressFill"></div>
+
+                <!-- 10 颗星星里程碑节点 -->
+                <div class="rail-stars-row" id="railStops"></div>
+
+                <!-- 停在当前星星上方的小火车 -->
+                <div class="rail-train" id="railTrain">
+                  <span class="steam-puff p1"></span>
+                  <span class="steam-puff p2"></span>
+                  <img src="./assets/train_cut.png" alt="小火车" />
+                </div>
+              </div>
+
+              <!-- 终点站大徽章 -->
+              <div class="rail-dest-flag" id="railDestFlag" title="终点奖励站">🦁</div>
+            </div>
+
+            <div class="rail-caption">
+              <span class="rail-collected-txt" id="railProgressText">已收集 <strong>0 / 10</strong> 颗能量星</span>
+              <span id="railRemainText" class="remain-badge">✨ 还差 10 颗星到达！</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 日期与能量电池横幅 -->
+        <div class="day-banner">
+          <div class="day-left-group">
+            <div class="day-switcher-pill">
+              <button class="day-arrow" id="prevDayBtn" aria-label="前一天">‹</button>
+              <span class="day-badge" id="dayWeekdayBadge">周一</span>
+              <span class="day-date-text" id="dayDateText">2026-12-10</span>
+              <span class="today-chip" id="todayChip">今天</span>
+              <button class="day-arrow" id="nextDayBtn" aria-label="后一天">›</button>
+            </div>
+            <h1 class="day-theme-title" id="dayThemeTitle">探险日 · 能量补给站</h1>
+          </div>
+
+          <!-- 能量电池 -->
+          <div class="battery-pill">
+            <span class="battery-label">小火车能量</span>
+            <div class="battery-cells" id="batteryCells"></div>
+            <span class="battery-full-tag" id="batteryFullTag">满格！</span>
+          </div>
+        </div>
+
+        <!-- 3. 加油站台卡片区 -->
+        <div class="stations-grid" id="stationsGrid"></div>
+
+        <!-- 4. 装车出发船坞：带彩色照片车厢的整列小火车 + 「加满油，出发！」大按钮 -->
+        <div class="launch-dock" id="launchDock">
+          <div class="dock-top-speech">
+            <span class="speech-avatar"><img src="./assets/train_cut.png" alt="小火车" /></span>
+            <div class="dock-speech" id="dockSpeech">“嘀嘀！拍照或打卡后，作业会自动装进下面的火车车厢哦！”</div>
+          </div>
+
+          <div class="dock-consist-stage">
+            <!-- 整列小火车（每节彩色车厢带照片车窗 + 最右侧火车头） -->
+            <div class="dock-train-track-wrap">
+              <div class="dock-consist" id="dockConsist"></div>
+              <div class="dock-wooden-track"></div>
+            </div>
+
+            <button class="launch-btn tactile-primary" id="launchBtn" disabled>
+              <span class="launch-btn-icon">⛽</span>
+              <span class="launch-btn-text" id="launchBtnText">完成站台任务就能加油出发哦</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. 底部：Stitch 同款蜿蜒 S 形铁道童话冒险大地图 -->
+        <section class="adventure-map-card" id="adventureMapSection">
+          <div class="map-card-header">
+            <div>
+              <h2 class="map-card-title">🗺️ 本周小火车冒险地图</h2>
+              <p class="map-card-sub" id="mapWeekRangeText">沿着童话铁道一站站闯关，周末开进大奖终点站！</p>
+            </div>
+            <span class="map-hint-badge">👆 点击任意车站可查看当天任务与照片</span>
+          </div>
+
+          <div class="map-scroll-viewport">
+            <div class="storybook-map-canvas" id="storybookMapCanvas">
+              <!-- 飘动的白云 -->
+              <div class="map-cloud c1">☁️</div>
+              <div class="map-cloud c2">☁️</div>
+              <div class="map-cloud c3">☁️</div>
+
+              <!-- 远景与近景翠绿山丘 -->
+              <div class="map-hill h1"></div>
+              <div class="map-hill h2"></div>
+              <div class="map-hill h3"></div>
+
+              <!-- 小溪与木栈桥（位于周三站附近弯道） -->
+              <div class="map-river"></div>
+              <div class="map-bridge">
+                <span></span><span></span><span></span><span></span>
+              </div>
+
+              <!-- 童话树木与闪烁星光 -->
+              <div class="map-deco" style="left:15%;top:22%;">🌳</div>
+              <div class="map-deco" style="left:23%;top:63%;">🌲</div>
+              <div class="map-deco" style="left:56%;top:18%;">🌳</div>
+              <div class="map-deco" style="left:63%;top:79%;">🌲</div>
+              <div class="map-deco" style="left:91%;top:55%;">🌳</div>
+              <div class="map-sparkle" style="left:25%;top:15%;">✨</div>
+              <div class="map-sparkle s2" style="left:74%;top:46%;">✨</div>
+              <div class="map-sparkle s3" style="left:84%;top:16%;">✨</div>
+
+              <!-- S 形蜿蜒双轨枕木 SVG 铁道 -->
+              <svg class="map-rail-svg" viewBox="0 0 1000 560" preserveAspectRatio="none">
+                <!-- 路基深棕底轨 -->
+                <path id="mapMasterPath"
+                      d="M 120 415 C 180 415, 220 200, 300 200 C 390 200, 410 380, 500 380 C 590 380, 600 190, 680 190 C 750 190, 740 403, 800 403 C 860 403, 860 145, 900 145"
+                      fill="none" stroke="#8D716A" stroke-width="28" stroke-linecap="round" />
+                <!-- 奶油色木枕木 -->
+                <path d="M 120 415 C 180 415, 220 200, 300 200 C 390 200, 410 380, 500 380 C 590 380, 600 190, 680 190 C 750 190, 740 403, 800 403 C 860 403, 860 145, 900 145"
+                      fill="none" stroke="#F5F3EE" stroke-width="19" stroke-dasharray="7 14" stroke-linecap="butt" />
+                <!-- 内层铁轨中心线 -->
+                <path d="M 120 415 C 180 415, 220 200, 300 200 C 390 200, 410 380, 500 380 C 590 380, 600 190, 680 190 C 750 190, 740 403, 800 403 C 860 403, 860 145, 900 145"
+                      fill="none" stroke="#AE3115" stroke-opacity="0.32" stroke-width="5" stroke-linecap="round" />
+                <!-- 动态点亮的金色流光能量轨道（随本周完成进度延伸） -->
+                <path id="mapEnergyPath"
+                      d="M 120 415 C 180 415, 220 200, 300 200 C 390 200, 410 380, 500 380 C 590 380, 600 190, 680 190 C 750 190, 740 403, 800 403 C 860 403, 860 145, 900 145"
+                      fill="none" stroke="#FFB703" stroke-width="10" stroke-linecap="round" />
+              </svg>
+
+              <!-- 动态渲染的周一~周五车站 + 周末大奖终点站 -->
+              <div class="map-stops-layer" id="mapStopsLayer"></div>
+
+              <!-- 沿着 S 形轨道平滑开动的卡通小火车 -->
+              <div class="map-roaming-train" id="mapRoamingTrain">
+                <div class="map-train-steam">
+                  <span></span><span></span>
+                </div>
+                <img src="./assets/train_cut.png" alt="地图上的小火车" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 2: 星星兑换站 ==================== -->
+      <section class="view" id="view-rewards">
+        <div class="rewards-hero">
+          <h1 class="starry-title">✨ 星星兑换站 ✨</h1>
+          <p class="starry-sub">
+            每加满一次油就能点亮一颗大星星！当前共有
+            <strong class="gold-num" id="rewardsStarNum">0</strong> 颗星
+          </p>
+          <div class="star-jar-row" id="starJarRow"></div>
+        </div>
+
+        <div class="rewards-grid" id="rewardsGrid"></div>
+
+        <div class="redeem-history-card" id="redeemHistoryWrap">
+          <h3>🏆 已兑换的奖励</h3>
+          <div class="redeem-history-list" id="redeemHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 火车日记（成长相册） ==================== -->
+      <section class="view" id="view-diary">
+        <div class="diary-header-card">
+          <div class="diary-month-nav">
+            <button class="day-arrow" id="prevMonthBtn">‹</button>
+            <h2 id="diaryMonthTitle">2026年12月</h2>
+            <button class="day-arrow" id="nextMonthBtn">›</button>
+          </div>
+          <div class="diary-stats" id="diaryStats">本月已完成 0 天冒险</div>
+        </div>
+
+        <div class="calendar-card">
+          <div class="cal-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="diary-feed" id="diaryFeed"></div>
+      </section>
+
+      <!-- ==================== TAB 4: 家长模式 ==================== -->
+      <section class="view" id="view-parent">
+        <!-- 锁屏状态 -->
+        <div class="parent-lock-card" id="parentLockCard">
+          <div class="lock-emoji">🔐</div>
+          <h2>家长管理中心</h2>
+          <p>请输入 4 位家长密码（默认 <code>1234</code>）</p>
+          <div class="pin-input-row">
+            <input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="••••" />
+            <button class="primary-btn tactile-primary" id="unlockParentBtn">解锁</button>
+          </div>
+          <p class="pin-error" id="pinError"></p>
+        </div>
+
+        <!-- 解锁后内容 -->
+        <div class="parent-panel hidden" id="parentPanel">
+          <div class="parent-top-bar">
+            <h2>👨‍👩‍👦 家长管理中心</h2>
+            <button class="ghost-btn tactile-neutral" id="lockParentBtn">🔒 锁定退出</button>
+          </div>
+
+          <div class="parent-subtabs">
+            <button class="subtab-btn active" data-sub="sync">☁️ 云同步设置</button>
+            <button class="subtab-btn" data-sub="schedule">📅 一周课表</button>
+            <button class="subtab-btn" data-sub="rewards">🎁 奖品与目的地</button>
+            <button class="subtab-btn" data-sub="general">⚙️ 星星与密码</button>
+          </div>
+
+          <!-- 子面板 1：GitHub 云同步 -->
+          <div class="subpanel active" id="sub-sync">
+            <div class="card-block">
+              <h3>☁️ GitHub 私有仓库免费云同步</h3>
+              <p class="helper-text">
+                配置后，iPad 拍的作业照片和打卡星星会自动压缩并保存到你的 GitHub 私有仓库，手机、iPad 和电脑打开网页即可实时同步。未配置时自动使用本地离线模式。
+              </p>
+              <div class="form-grid">
+                <label>
+                  <span>GitHub 用户名（Owner）</span>
+                  <input type="text" id="ghOwner" placeholder="例如：zhangsan" autocomplete="off" />
+                </label>
+                <label>
+                  <span>私有仓库名（Repo）</span>
+                  <input type="text" id="ghRepo" placeholder="例如：lele-train-data" autocomplete="off" />
+                </label>
+                <label>
+                  <span>分支名（Branch）</span>
+                  <input type="text" id="ghBranch" placeholder="main" value="main" autocomplete="off" />
+                </label>
+                <label class="full-span">
+                  <span>Personal Access Token (PAT)</span>
+                  <input type="password" id="ghToken" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+                </label>
+              </div>
+              <div class="btn-row">
+                <button class="primary-btn tactile-primary" id="saveGhBtn">保存并测试连接</button>
+                <button class="secondary-btn" id="syncNowBtn">🔄 立即同步</button>
+                <button class="ghost-btn" id="clearGhBtn">断开云同步</button>
+              </div>
+              <div class="status-box" id="ghStatusBox">当前模式：本地离线存储</div>
+            </div>
+
+            <div class="card-block">
+              <h3>📱 多设备快速配置（免重复输 Token）</h3>
+              <p class="helper-text">
+                在电脑配好上方 GitHub 信息后，点“复制快捷配置链接”，用微信发到 iPad/手机浏览器打开，即可自动导入配置！
+              </p>
+              <div class="btn-row">
+                <button class="secondary-btn" id="copyMagicLinkBtn">📋 复制快捷配置链接</button>
+                <button class="ghost-btn" id="exportBackupBtn">💾 导出本地备份</button>
+                <label class="ghost-btn file-btn">
+                  📂 导入备份
+                  <input type="file" id="importBackupInput" accept="application/json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子面板 2：一周课表管理 -->
+          <div class="subpanel" id="sub-schedule">
+            <div class="card-block">
+              <div class="block-head">
+                <h3>📅 自定义一周站台任务</h3>
+                <button class="ghost-btn" id="resetScheduleBtn">恢复 PPT 默认课表</button>
+              </div>
+              <div class="weekday-pills" id="parentWeekdayPills"></div>
+              <div class="schedule-editor" id="scheduleEditor"></div>
+            </div>
+          </div>
+
+          <!-- 子面板 3：奖品与目的地管理 -->
+          <div class="subpanel" id="sub-rewards">
+            <div class="card-block">
+              <h3>🎁 奖品与火车目的地管理</h3>
+              <div class="parent-rewards-list" id="parentRewardsList"></div>
+              <div class="add-reward-form">
+                <h4>➕ 添加新奖品 / 目的地</h4>
+                <div class="form-grid">
+                  <label>
+                    <span>图标（Emoji）</span>
+                    <input type="text" id="newRewardIcon" value="🎢" maxlength="4" />
+                  </label>
+                  <label>
+                    <span>所需星星数</span>
+                    <input type="number" id="newRewardCost" value="10" min="1" max="100" />
+                  </label>
+                  <label class="full-span">
+                    <span>奖品 / 目的地名称</span>
+                    <input type="text" id="newRewardName" placeholder="例如：周末去科技馆" />
+                  </label>
+                  <label class="full-span">
+                    <span>小描述（可选）</span>
+                    <input type="text" id="newRewardDesc" placeholder="例如：去看大恐龙和宇宙飞船！" />
+                  </label>
+                </div>
+                <button class="primary-btn tactile-primary" id="addRewardBtn">添加到兑换站</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子面板 4：星星、称呼与密码 -->
+          <div class="subpanel" id="sub-general">
+            <div class="card-block">
+              <h3>⭐ 小朋友信息与手动调星</h3>
+              <div class="form-grid">
+                <label>
+                  <span>火车长昵称</span>
+                  <input type="text" id="childNameInput" value="乐乐" maxlength="10" />
+                </label>
+                <label>
+                  <span>手动调整星星（奖励/补录）</span>
+                  <div class="star-adjust-row">
+                    <button class="ghost-btn" id="minusStarBtn">-1 ⭐</button>
+                    <strong id="parentStarReadout">0</strong>
+                    <button class="primary-btn" id="plusStarBtn">+1 ⭐</button>
+                  </div>
+                </label>
+                <label>
+                  <span>修改家长密码（4位数字）</span>
+                  <input type="password" inputmode="numeric" maxlength="4" id="newPinInput" placeholder="输入新4位密码" />
+                </label>
+              </div>
+              <button class="primary-btn tactile-primary" id="saveGeneralBtn">保存设置</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部导航栏（手机/竖屏平板悬浮导航） -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="station">
+        <span class="nav-ico">⛽</span>
+        <span class="nav-txt">能量站</span>
+      </button>
+      <button class="nav-item" id="mobileJumpMapBtn">
+        <span class="nav-ico">🗺️</span>
+        <span class="nav-txt">冒险地图</span>
+      </button>
+      <button class="nav-item" data-tab="rewards">
+        <span class="nav-ico">⭐</span>
+        <span class="nav-txt">兑换站</span>
+      </button>
+      <button class="nav-item" data-tab="diary">
+        <span class="nav-ico">📖</span>
+        <span class="nav-txt">火车日记</span>
+      </button>
+      <button class="nav-item" data-tab="parent">
+        <span class="nav-ico">👨‍👩‍👦</span>
+        <span class="nav-txt">家长</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 实时飞入车厢的悬浮照片粒子容器 -->
+  <div class="fly-fx-layer" id="flyFxLayer"></div>
+
+  <!-- ==================== 全屏动画舞台：照片飞进各节车厢 -> 拉着照片车厢鸣笛开走 -> 大星星奖励 ==================== -->
+  <div class="cinema-overlay hidden" id="cinemaOverlay">
+    <canvas id="fxCanvas" class="fx-canvas"></canvas>
+    <div class="cinema-sky">
+      <div class="cinema-badge" id="cinemaStageText">⛽ 正在把作业装上火车车厢...</div>
+
+      <!-- 飞向各节车厢的照片气泡层 -->
+      <div class="orb-layer" id="orbLayer"></div>
+
+      <!-- 舞台能量条 -->
+      <div class="cinema-energy-wrap" id="cinemaEnergyWrap">
+        <div class="cinema-energy-bar">
+          <div class="cinema-energy-fill" id="cinemaEnergyFill"></div>
+        </div>
+        <span class="cinema-energy-pct" id="cinemaEnergyPct">0%</span>
+      </div>
+
+      <!-- 铁轨与挂满照片车厢的整列小火车 -->
+      <div class="cinema-track-area">
+        <div class="cinema-dest-sign" id="cinemaDestSign">
+          <span class="sign-ico" id="cinemaDestIco">🦁</span>
+          <span class="sign-txt" id="cinemaDestTxt">周末去动物园</span>
+        </div>
+
+        <!-- 整列火车演员：[1号照片车厢]-[2号照片车厢]-[3号照片车厢]-[🚂火车头] -->
+        <div class="cinema-train-actor" id="cinemaTrainActor">
+          <div class="cinema-carriages-row" id="cinemaCarriagesRow"></div>
+          <div class="cinema-locomotive">
+            <div class="train-whistle-bubble" id="trainWhistleBubble">嘀嘀——！</div>
+            <div class="loco-steam-group" id="locoSteamGroup">
+              <span></span><span></span><span></span>
+            </div>
+            <img src="./assets/train_cut.png" alt="出发的小火车头" />
+          </div>
+        </div>
+
+        <div class="cinema-rails"></div>
+      </div>
+
+      <!-- 最终大星星庆祝弹窗 -->
+      <div class="celebrate-card hidden" id="celebrateCard">
+        <div class="big-star-burst">⭐</div>
+        <h2 id="celebrateTitle">哇！乐乐太棒啦！</h2>
+        <p id="celebrateSub">今天获得 1 颗能量大星星，离动物园站又近一步！</p>
+        <button class="launch-btn celebrate-ok-btn tactile-primary" id="celebrateOkBtn">收下大星星！🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片大图预览灯箱 -->
+  <div class="lightbox hidden" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <img id="lightboxImg" alt="作业照片大图" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 隐藏的全局文件选择器（拍照 / 相册） -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+  <input type="file" id="galleryInput" accept="image/*" hidden />
+
+  <script src="./js/sound.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/github-sync.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
